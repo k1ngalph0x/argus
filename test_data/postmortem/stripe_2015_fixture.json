@@ -1,0 +1,153 @@
+{
+  "incident_id": "stripe_2015_10_08",
+  "fired_at": "2015-10-08T00:00:00Z",
+  "anomaly": {
+    "service": "api-gateway",
+    "signal": "error_rate",
+    "baseline": 0.4,
+    "observed": 67.0,
+    "deviation_sigma": 24.8,
+    "duration_seconds": 5400
+  },
+  "service_context": {
+    "service_map": {
+      "api-gateway": {
+        "depends_on": ["api-workers", "dashboard-svc"],
+        "depended_on_by": ["customer-traffic"]
+      },
+      "api-workers": {
+        "depends_on": ["mongo-primary-charges", "mongo-replica-set", "redis-cache"],
+        "depended_on_by": ["api-gateway"]
+      },
+      "mongo-primary-charges": {
+        "depends_on": ["mongo-replica-set"],
+        "depended_on_by": ["api-workers", "dashboard-svc", "webhook-svc"]
+      },
+      "dashboard-svc": {
+        "depends_on": ["api-workers"],
+        "depended_on_by": ["customer-traffic"]
+      }
+    },
+    "recent_deploys": [
+      {
+        "service": "api-workers",
+        "pr_number": 8842,
+        "merged_at": "2015-10-07T19:30:00Z",
+        "title": "Update charges index: include status field for filtered queries",
+        "files_changed": [
+          "models/charge.rb",
+          "db/indexes/charges_indexes.yml"
+        ],
+        "diff_summary": "Modified existing charges index description from { customer_id: 1, created: -1 } to { customer_id: 1, status: 1, created: -1 } to support new filtered list endpoint. Application code already deployed earlier in the week assumes the new index is available; previous code path used the old index."
+      },
+      {
+        "service": "webhook-svc",
+        "pr_number": 8839,
+        "merged_at": "2015-10-07T16:12:00Z",
+        "title": "Add retry backoff for failed webhook deliveries",
+        "files_changed": [
+          "services/webhook_delivery.rb",
+          "config/retry_policy.yml"
+        ],
+        "diff_summary": "Increased webhook retry backoff from 30s to exponential up to 5min. No changes to read paths."
+      },
+      {
+        "service": "dashboard-svc",
+        "pr_number": 8835,
+        "merged_at": "2015-10-07T14:05:00Z",
+        "title": "Bump Ruby gems for security patches",
+        "files_changed": ["Gemfile.lock"],
+        "diff_summary": "Routine gem upgrade for CVE patches. No application code changes."
+      }
+    ],
+    "recent_operations": [
+      {
+        "operation_id": "db_op_4471",
+        "type": "manual_db_change",
+        "operator": "db-ops",
+        "executed_at": "2015-10-07T23:54:00Z",
+        "target": "mongo-primary-charges",
+        "action": "drop_index",
+        "details": "Dropped index { customer_id: 1, created: -1 } on charges collection. Ticket generated from automated index-diff tooling against application code in PR #8842. No corresponding create_index operation was executed prior; the paired create-index ticket was queued separately and had not yet been processed.",
+        "linked_pr": 8842
+      }
+    ]
+  },
+  "telemetry": {
+    "top_log_patterns": [
+      {
+        "pattern": "mongo: query plan COLLSCAN on charges collection (no suitable index)",
+        "service": "api-workers",
+        "count": 482914,
+        "first_seen": "2015-10-07T23:55:12Z"
+      },
+      {
+        "pattern": "api-worker: request timeout after 15s waiting on db query",
+        "service": "api-workers",
+        "count": 1284910,
+        "first_seen": "2015-10-07T23:56:08Z"
+      },
+      {
+        "pattern": "api-worker pool: no workers available, queuing request",
+        "service": "api-workers",
+        "count": 942184,
+        "first_seen": "2015-10-07T23:57:30Z"
+      },
+      {
+        "pattern": "api-gateway: 503 service unavailable (upstream timeout)",
+        "service": "api-gateway",
+        "count": 2189437,
+        "first_seen": "2015-10-07T23:58:15Z"
+      },
+      {
+        "pattern": "dashboard-svc: 504 from api-workers, displaying error page",
+        "service": "dashboard-svc",
+        "count": 184910,
+        "first_seen": "2015-10-08T00:01:42Z"
+      },
+      {
+        "pattern": "mongo: index build started on charges { customer_id: 1, status: 1, created: -1 }",
+        "service": "mongo-primary-charges",
+        "count": 1,
+        "first_seen": "2015-10-08T00:14:22Z"
+      }
+    ],
+    "related_metrics": [
+      {
+        "metric": "mongo_query_p99_charges_list",
+        "service": "mongo-primary-charges",
+        "change": "42ms -> 14800ms in 90s"
+      },
+      {
+        "metric": "api_worker_pool_utilization",
+        "service": "api-workers",
+        "change": "38% -> 100% in 180s (sustained)"
+      },
+      {
+        "metric": "api_worker_pool_queue_depth",
+        "service": "api-workers",
+        "change": "12 -> 8400 in 4min"
+      },
+      {
+        "metric": "api_gateway_error_rate",
+        "service": "api-gateway",
+        "change": "0.4% -> 67% in 5min (sustained for 90min)"
+      },
+      {
+        "metric": "mongo_charges_index_count",
+        "service": "mongo-primary-charges",
+        "change": "7 -> 6 at 23:54:18Z (one index dropped)"
+      },
+      {
+        "metric": "api_request_rate",
+        "service": "api-gateway",
+        "change": "4200 req/s -> 4150 req/s (no traffic spike)"
+      },
+      {
+        "metric": "mongo_cpu_utilization",
+        "service": "mongo-primary-charges",
+        "change": "22% -> 96% in 5min"
+      }
+    ]
+  }
+}

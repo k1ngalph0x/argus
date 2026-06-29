@@ -1,0 +1,34 @@
+services:
+  payment-svc:
+    depends_on: [notification-svc, auth-svc, payment-db]
+  notification-svc:
+    depends_on: [kafka-cluster, redis-cache]
+  auth-svc:
+    depends_on: [auth-db]
+  billing-svc:
+    depends_on: [stripe-api, payment-db, auth-svc]
+  user-api:
+    depends_on: [user-db-primary, auth-svc]
+  api-gateway:
+    depends_on: [payment-svc, auth-svc, billing-svc, user-api]
+
+  payment-db:
+    depends_on: []
+  auth-db:
+    depends_on: []
+  notification-db:
+    depends_on: []
+  user-db-primary:
+    depends_on: []
+  redis-cache:
+    depends_on: []
+
+  kafka-cluster:
+    depends_on: []
+
+  stripe-api:
+    depends_on: []
+
+  shopcart:
+    depends_on: []
+    depended_on_by: []

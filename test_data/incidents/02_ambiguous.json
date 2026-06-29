@@ -1,0 +1,94 @@
+{
+  "incident_id": "test_inc_002",
+  "fired_at": "2026-05-13T14:30:00Z",
+  "anomaly": {
+    "service": "checkout-svc",
+    "signal": "error_rate",
+    "baseline": 8.0,
+    "observed": 412.0,
+    "deviation_sigma": 18.2,
+    "duration_seconds": 60
+  },
+  "service_context": {
+    "service_map": {
+      "checkout-svc": {
+        "depends_on": [
+          "inventory-svc",
+          "payment-svc",
+          "user-db",
+          "redis-cache"
+        ],
+        "depended_on_by": ["api-gateway"]
+      },
+      "inventory-svc": {
+        "depends_on": ["inventory-db"],
+        "depended_on_by": ["checkout-svc", "catalog-svc"]
+      },
+      "redis-cache": {
+        "depends_on": [],
+        "depended_on_by": ["checkout-svc", "session-svc"]
+      }
+    },
+    "recent_deploys": [
+      {
+        "service": "inventory-svc",
+        "pr_number": 4530,
+        "merged_at": "2026-05-13T14:22:00Z",
+        "title": "Add caching layer for SKU lookups",
+        "files_changed": ["repository/inventory.go", "cache/redis_client.go"],
+        "diff_summary": "Added Redis-backed cache for SKU lookups with 5-minute TTL. Falls through to DB on cache miss. Reuses existing redis-cache instance."
+      },
+      {
+        "service": "checkout-svc",
+        "pr_number": 4528,
+        "merged_at": "2026-05-13T14:18:00Z",
+        "title": "Refactor checkout flow to async order creation",
+        "files_changed": [
+          "handlers/checkout.go",
+          "services/order.go",
+          "queue/publisher.go"
+        ],
+        "diff_summary": "Moved order creation to async queue worker. Adds timeout of 5s for inventory check. Previous sync flow had no explicit timeout."
+      }
+    ]
+  },
+  "telemetry": {
+    "top_log_patterns": [
+      {
+        "pattern": "inventory check timeout after 5s",
+        "service": "checkout-svc",
+        "count": 287,
+        "first_seen": "2026-05-13T14:30:02Z"
+      },
+      {
+        "pattern": "redis: connection pool exhausted",
+        "service": "inventory-svc",
+        "count": 153,
+        "first_seen": "2026-05-13T14:29:51Z"
+      },
+      {
+        "pattern": "order publish failed: queue not ready",
+        "service": "checkout-svc",
+        "count": 64,
+        "first_seen": "2026-05-13T14:30:14Z"
+      }
+    ],
+    "related_metrics": [
+      {
+        "metric": "redis_connection_pool_active",
+        "service": "redis-cache",
+        "change": "20 -> 100 (max) in 8 minutes"
+      },
+      {
+        "metric": "inventory_svc_db_query_p99",
+        "service": "inventory-svc",
+        "change": "45ms -> 3200ms in 60s"
+      },
+      {
+        "metric": "checkout_svc_request_p99",
+        "service": "checkout-svc",
+        "change": "180ms -> 5100ms in 60s"
+      }
+    ]
+  }
+}

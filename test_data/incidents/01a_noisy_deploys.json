@@ -1,0 +1,94 @@
+{
+  "incident_id": "test_inc_001",
+  "fired_at": "2026-05-13T14:02:33Z",
+  "anomaly": {
+    "service": "payment-svc",
+    "signal": "error_rate",
+    "baseline": 4.2,
+    "observed": 847.0,
+    "deviation_sigma": 23.4,
+    "duration_seconds": 47
+  },
+  "service_context": {
+    "service_map": {
+      "payment-svc": {
+        "depends_on": ["notification-svc", "auth-svc", "payment-db"],
+        "depended_on_by": ["api-gateway"]
+      },
+      "notification-svc": {
+        "depends_on": ["kafka-cluster", "redis-cache"],
+        "depended_on_by": ["payment-svc", "order-svc"]
+      }
+    },
+    "recent_deploys": [
+      {
+        "service": "notification-svc",
+        "pr_number": 4521,
+        "merged_at": "2026-05-13T14:02:15Z",
+        "title": "Switch consumer group offset to latest",
+        "files_changed": ["consumer/kafka.go", "config/kafka.yaml"],
+        "diff_summary": "Changed kafka.consumer.group.id offset_reset from 'earliest' to 'latest'"
+      },
+      {
+        "service": "auth-svc",
+        "pr_number": 4519,
+        "merged_at": "2026-05-13T13:45:00Z",
+        "title": "Add structured logging",
+        "diff_summary": "Added JSON log formatter, no behavior change"
+      },
+      {
+        "service": "search-svc",
+        "pr_number": 4515,
+        "merged_at": "2026-05-13T13:50:00Z",
+        "title": "Add Elasticsearch query optimization",
+        "files_changed": ["search/query_builder.go", "search/indexer.go"],
+        "diff_summary": "Refactored query builder for 30% latency improvement on text search"
+      },
+      {
+        "service": "user-profile-svc",
+        "pr_number": 4520,
+        "merged_at": "2026-05-13T13:58:00Z",
+        "title": "Migrate user avatar storage to S3 v2 SDK",
+        "files_changed": ["storage/s3.go", "handlers/avatar.go"],
+        "diff_summary": "Upgraded AWS SDK to v2. Avatar uploads now use new client."
+      },
+      {
+        "service": "cart-svc",
+        "pr_number": 4517,
+        "merged_at": "2026-05-13T13:55:00Z",
+        "title": "Fix race condition in cart consolidation",
+        "files_changed": ["cart/consolidator.go", "cart/consolidator_test.go"],
+        "diff_summary": "Added mutex around cart line item merging."
+      }
+    ]
+  },
+  "telemetry": {
+    "top_log_patterns": [
+      {
+        "pattern": "kafka: consumer group rebalance in progress",
+        "service": "notification-svc",
+        "count": 1247,
+        "first_seen": "2026-05-13T14:02:18Z"
+      },
+      {
+        "pattern": "context deadline exceeded calling notification-svc",
+        "service": "payment-svc",
+        "count": 891,
+        "first_seen": "2026-05-13T14:02:33Z"
+      }
+    ],
+    "related_metrics": [
+      {
+        "metric": "kafka_consumer_lag",
+        "service": "notification-svc",
+        "topic": "payment-events",
+        "change": "12 -> 47000 in 30s"
+      },
+      {
+        "metric": "http_request_duration_p99",
+        "service": "payment-svc",
+        "change": "120ms -> 30000ms in 45s"
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "incident_id": "test_inc_005",
+  "fired_at": "2026-05-13T11:22:00Z",
+  "anomaly": {
+    "service": "billing-svc",
+    "signal": "error_rate",
+    "baseline": 0.5,
+    "observed": 91.2,
+    "deviation_sigma": 27.4,
+    "duration_seconds": 180
+  },
+  "service_context": {
+    "service_map": {
+      "billing-svc": {
+        "depends_on": ["stripe-api", "billing-db", "audit-log-svc"],
+        "depended_on_by": ["checkout-svc", "subscription-svc"]
+      }
+    },
+    "recent_deploys": [
+      {
+        "service": "audit-log-svc",
+        "pr_number": 4612,
+        "merged_at": "2026-05-13T09:30:00Z",
+        "title": "Add request ID propagation",
+        "diff_summary": "Adds X-Request-ID header to all outbound calls. No behavior change to billing path."
+      }
+    ]
+  },
+  "telemetry": {
+    "top_log_patterns": [
+      {
+        "pattern": "stripe-api: 503 Service Unavailable",
+        "service": "billing-svc",
+        "count": 1247,
+        "first_seen": "2026-05-13T11:21:54Z"
+      },
+      {
+        "pattern": "stripe-api: connection timeout after 10s",
+        "service": "billing-svc",
+        "count": 389,
+        "first_seen": "2026-05-13T11:22:08Z"
+      },
+      {
+        "pattern": "retry exhausted: stripe charge api",
+        "service": "billing-svc",
+        "count": 156,
+        "first_seen": "2026-05-13T11:22:15Z"
+      }
+    ],
+    "related_metrics": [
+      {
+        "metric": "stripe_api_response_code_5xx_rate",
+        "service": "billing-svc",
+        "change": "0% -> 87% in 60s"
+      },
+      {
+        "metric": "billing_svc_charge_success_rate",
+        "service": "billing-svc",
+        "change": "99.7% -> 12% in 60s"
+      },
+      {
+        "metric": "stripe_api_p99_latency",
+        "service": "billing-svc",
+        "change": "180ms -> 10000ms (timeout) in 90s"
+      }
+    ]
+  }
+}

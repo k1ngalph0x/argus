@@ -1,0 +1,72 @@
+{
+  "streams": [
+    {
+      "stream": {
+        "service": "payment-svc",
+        "level": "error"
+      },
+      "values": [
+        [
+          "1762382400000000000",
+          "context deadline exceeded calling notification-svc"
+        ],
+        [
+          "1762382401000000000",
+          "context deadline exceeded calling notification-svc"
+        ],
+        [
+          "1762382402000000000",
+          "context deadline exceeded calling notification-svc"
+        ],
+        [
+          "1762382403000000000",
+          "context deadline exceeded calling notification-svc"
+        ],
+        [
+          "1762382404000000000",
+          "context deadline exceeded calling notification-svc"
+        ],
+        [
+          "1762382405000000000",
+          "context deadline exceeded calling notification-svc"
+        ],
+        [
+          "1762382406000000000",
+          "context deadline exceeded calling notification-svc"
+        ],
+        [
+          "1762382407000000000",
+          "context deadline exceeded calling notification-svc"
+        ],
+        [
+          "1762382408000000000",
+          "context deadline exceeded calling notification-svc"
+        ],
+        [
+          "1762382409000000000",
+          "context deadline exceeded calling notification-svc"
+        ],
+        [
+          "1762382410000000000",
+          "context deadline exceeded calling notification-svc"
+        ]
+      ]
+    },
+    {
+      "stream": {
+        "service": "notification-svc",
+        "level": "warn"
+      },
+      "values": [
+        [
+          "1762382395000000000",
+          "kafka: consumer group rebalance in progress for group payment-events"
+        ],
+        [
+          "1762382396000000000",
+          "kafka: consumer group rebalance in progress for group payment-events"
+        ]
+      ]
+    }
+  ]
+}

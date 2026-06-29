@@ -1,0 +1,129 @@
+{
+  "incident_id": "cf_2019_06_24",
+  "fired_at": "2019-06-24T13:45:00Z",
+  "anomaly": {
+    "service": "cdn-edge",
+    "signal": "traffic_drop",
+    "baseline": 28000000.0,
+    "observed": 23800000.0,
+    "deviation_sigma": 19.2,
+    "duration_seconds": 1980
+  },
+  "service_context": {
+    "service_map": {
+      "cdn-edge": {
+        "depends_on": ["bgp-router", "waf-svc", "origin-shield"],
+        "depended_on_by": ["customer-traffic"]
+      },
+      "waf-svc": {
+        "depends_on": ["cpu-workers", "regex-engine"],
+        "depended_on_by": ["cdn-edge"]
+      },
+      "bgp-router": {
+        "depends_on": ["upstream-transit-providers"],
+        "depended_on_by": ["cdn-edge", "dns-resolver"]
+      },
+      "origin-shield": {
+        "depends_on": ["bgp-router"],
+        "depended_on_by": ["cdn-edge"]
+      }
+    },
+    "recent_deploys": [
+      {
+        "service": "waf-svc",
+        "pr_number": 3918,
+        "merged_at": "2019-06-24T13:42:00Z",
+        "title": "Deploy new WAF ruleset including XSS detection rules",
+        "files_changed": [
+          "rules/xss_detection.conf",
+          "rules/sqli_detection.conf",
+          "deploy/ruleset_v1.41.conf"
+        ],
+        "diff_summary": "Added 4 new XSS detection rules and updated SQLi pattern matching. Includes new regex rule: `(?:(?:\"|'|]|}|\\\\|\\d|(?:nan|infinity|true|false|null|undefined|symbol|math)|`|\\-|\\+)+[)]*;?((?:\\s|-|~|!|{}|\\|\\|+)*.*(?:.*=.*))` for XSS fingerprinting."
+      },
+      {
+        "service": "bgp-router",
+        "pr_number": 3901,
+        "merged_at": "2019-06-24T10:14:00Z",
+        "title": "Optimize route advertisement filtering — Verizon peering prefix",
+        "files_changed": [
+          "routing/peer_filters.conf",
+          "routing/prefix_lists.conf"
+        ],
+        "diff_summary": "Updated prefix advertisement filters for Verizon (AS701) peering session. Intended to reduce route table size. Change removes specificity filter that previously prevented re-advertisement of learned routes to other peers."
+      }
+    ]
+  },
+  "telemetry": {
+    "top_log_patterns": [
+      {
+        "pattern": "worker: cpu utilization 100% — request dropped",
+        "service": "waf-svc",
+        "count": 1482931,
+        "first_seen": "2019-06-24T13:42:11Z"
+      },
+      {
+        "pattern": "regex engine: catastrophic backtracking detected on rule xss_v4",
+        "service": "waf-svc",
+        "count": 942104,
+        "first_seen": "2019-06-24T13:42:14Z"
+      },
+      {
+        "pattern": "bgp: route withdrawn by upstream peer AS701 (Verizon)",
+        "service": "bgp-router",
+        "count": 8,
+        "first_seen": "2019-06-24T13:44:52Z"
+      },
+      {
+        "pattern": "bgp: full table re-convergence triggered",
+        "service": "bgp-router",
+        "count": 3,
+        "first_seen": "2019-06-24T13:45:03Z"
+      },
+      {
+        "pattern": "origin-shield: upstream unreachable, serving stale",
+        "service": "origin-shield",
+        "count": 284910,
+        "first_seen": "2019-06-24T13:45:10Z"
+      },
+      {
+        "pattern": "cdn-edge: no healthy upstream, returning 502",
+        "service": "cdn-edge",
+        "count": 1093884,
+        "first_seen": "2019-06-24T13:45:15Z"
+      }
+    ],
+    "related_metrics": [
+      {
+        "metric": "waf_worker_cpu_utilization",
+        "service": "waf-svc",
+        "change": "45% -> 100% in 90s (all edge PoPs simultaneously)"
+      },
+      {
+        "metric": "cdn_requests_per_second",
+        "service": "cdn-edge",
+        "change": "28000000 -> 23800000 (15% drop) in 120s"
+      },
+      {
+        "metric": "bgp_prefix_count_advertised",
+        "service": "bgp-router",
+        "change": "412000 -> 0 on Verizon peering session in 30s"
+      },
+      {
+        "metric": "waf_requests_processed_per_second",
+        "service": "waf-svc",
+        "change": "9400000 -> 0 in 95s"
+      },
+      {
+        "metric": "origin_shield_cache_hit_rate",
+        "service": "origin-shield",
+        "change": "94% -> 0% in 180s"
+      },
+      {
+        "metric": "edge_502_error_rate",
+        "service": "cdn-edge",
+        "change": "0.01% -> 38% in 130s"
+      }
+    ]
+  }
+}

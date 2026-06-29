@@ -1,0 +1,64 @@
+{
+  "incident_id": "test_inc_003",
+  "fired_at": "2026-05-13T15:45:00Z",
+  "anomaly": {
+    "service": "search-svc",
+    "signal": "latency_p99",
+    "baseline": 95,
+    "observed": 4200,
+    "deviation_sigma": 14.6,
+    "duration_seconds": 300
+  },
+  "service_context": {
+    "service_map": {
+      "search-svc": {
+        "depends_on": ["elasticsearch-cluster", "user-db", "feature-flag-svc"],
+        "depended_on_by": ["api-gateway", "recommendation-svc"]
+      },
+      "elasticsearch-cluster": {
+        "depends_on": [],
+        "depended_on_by": ["search-svc", "logs-ingester"]
+      }
+    },
+    "recent_deploys": []
+  },
+  "telemetry": {
+    "top_log_patterns": [
+      {
+        "pattern": "es: query timeout exceeded",
+        "service": "search-svc",
+        "count": 89,
+        "first_seen": "2026-05-13T15:43:00Z"
+      },
+      {
+        "pattern": "feature flag lookup slow: 1200ms",
+        "service": "search-svc",
+        "count": 156,
+        "first_seen": "2026-05-13T15:44:30Z"
+      },
+      {
+        "pattern": "user-db: slow query",
+        "service": "search-svc",
+        "count": 24,
+        "first_seen": "2026-05-13T15:42:00Z"
+      }
+    ],
+    "related_metrics": [
+      {
+        "metric": "elasticsearch_query_p99",
+        "service": "elasticsearch-cluster",
+        "change": "30ms -> 800ms over 15 minutes"
+      },
+      {
+        "metric": "feature_flag_lookup_p99",
+        "service": "feature-flag-svc",
+        "change": "10ms -> 1300ms in 5 minutes"
+      },
+      {
+        "metric": "search_svc_request_rate",
+        "service": "search-svc",
+        "change": "1200 req/s -> 1180 req/s (stable)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+root = "."
+[build]
+cmd = "go build -o ./tmp/argus ./cmd/argus"
+bin = "./tmp/argus"
+include_ext = ["go"]
+exclude_dir = ["tmp", "data", "argus-ui", "bin"]

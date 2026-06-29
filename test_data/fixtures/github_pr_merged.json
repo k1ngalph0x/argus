@@ -1,0 +1,26 @@
+{
+  "action": "closed",
+  "number": 4521,
+  "pull_request": {
+    "number": 4521,
+    "title": "Switch consumer group offset to latest",
+    "body": "Changes kafka.consumer.group.id offset_reset from 'earliest' to 'latest' to reduce backfill time on rebalance.\n\nTested in staging, no issues observed.",
+    "merged": true,
+    "merged_at": "2026-05-17T22:30:00Z",
+    "html_url": "https://github.com/argus-test/notification-svc/pull/4521",
+    "head": {
+      "ref": "fix/kafka-offset-reset",
+      "sha": "abc123def456"
+    },
+    "base": {
+      "ref": "main"
+    },
+    "changed_files": 2,
+    "additions": 4,
+    "deletions": 4
+  },
+  "repository": {
+    "name": "notification-svc",
+    "full_name": "argus-test/notification-svc"
+  }
+}

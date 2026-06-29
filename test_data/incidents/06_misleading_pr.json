@@ -1,0 +1,73 @@
+{
+  "incident_id": "test_inc_006",
+  "fired_at": "2026-05-13T16:00:00Z",
+  "anomaly": {
+    "service": "checkout-svc",
+    "signal": "error_rate",
+    "baseline": 5.0,
+    "observed": 287.0,
+    "deviation_sigma": 16.4,
+    "duration_seconds": 120
+  },
+  "service_context": {
+    "service_map": {
+      "checkout-svc": {
+        "depends_on": ["payment-gateway-svc", "inventory-svc", "checkout-db"],
+        "depended_on_by": ["api-gateway"]
+      },
+      "checkout-db": {
+        "depends_on": [],
+        "depended_on_by": ["checkout-svc"]
+      }
+    },
+    "recent_deploys": [
+      {
+        "service": "checkout-svc",
+        "pr_number": 4701,
+        "merged_at": "2026-05-13T15:58:30Z",
+        "title": "Refactor checkout handler error responses",
+        "files_changed": ["handlers/checkout.go"],
+        "diff_summary": "Changed error response format from custom JSON to standard problem+json. Returns same HTTP status codes."
+      }
+    ]
+  },
+  "telemetry": {
+    "top_log_patterns": [
+      {
+        "pattern": "checkout-db: deadlock detected, transaction rolled back",
+        "service": "checkout-svc",
+        "count": 234,
+        "first_seen": "2026-05-13T15:59:42Z"
+      },
+      {
+        "pattern": "checkout-db: lock wait timeout exceeded",
+        "service": "checkout-svc",
+        "count": 178,
+        "first_seen": "2026-05-13T15:59:50Z"
+      },
+      {
+        "pattern": "long-running query: 12.4s on checkout_orders table",
+        "service": "checkout-svc",
+        "count": 47,
+        "first_seen": "2026-05-13T15:57:00Z"
+      }
+    ],
+    "related_metrics": [
+      {
+        "metric": "checkout_db_active_connections",
+        "service": "checkout-db",
+        "change": "45 -> 200 (max) in 3 minutes"
+      },
+      {
+        "metric": "checkout_db_deadlocks_per_minute",
+        "service": "checkout-db",
+        "change": "0 -> 234 in 60s"
+      },
+      {
+        "metric": "checkout_db_query_p99",
+        "service": "checkout-db",
+        "change": "180ms -> 14000ms over 5 minutes"
+      }
+    ]
+  }
+}

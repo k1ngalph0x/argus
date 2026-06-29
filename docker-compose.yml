@@ -1,0 +1,63 @@
+services:
+  argus:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: argus
+    command: ["air", "-c", ".air/.air.toml"]
+    volumes:
+      - .:/app
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+    environment:
+      - ARGUS_DB=/app/data/argus.db
+      - WINDOW_DB=/app/data/window.pebble
+      - SERVICES_YAML=/app/config/services.yaml
+      - DIAGNOSIS_PROMPT=/app/prompts/diagnosis_v1.txt
+      - LISTEN_ADDR=:8080
+      - CORS_ORIGINS=http://localhost:5173
+      - INGEST_BASE=http://localhost:8080
+      - GITHUB_WEBHOOK_SECRET=${GITHUB_WEBHOOK_SECRET:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - ARGUS_LLM_SAMPLES=${ARGUS_LLM_SAMPLES:-5}
+    ports:
+      - "8080:8080"
+
+  argus-release:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: argus-release
+    profiles: ["release"]
+    environment:
+      - ARGUS_DB=/app/data/argus.db
+      - WINDOW_DB=/app/data/window.pebble
+      - SERVICES_YAML=/app/config/services.yaml
+      - DIAGNOSIS_PROMPT=/app/prompts/diagnosis_v1.txt
+      - LISTEN_ADDR=:8080
+      - INGEST_BASE=${INGEST_BASE:-http://localhost:8080}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - ARGUS_LLM_SAMPLES=${ARGUS_LLM_SAMPLES:-5}
+    volumes:
+      - argus-data:/app/data
+    ports:
+      - "8080:8080"
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: argus-prometheus
+    profiles: ["dogfood"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-remote-write-receiver"
+    ports:
+      - "9097:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  go-mod-cache:
+  go-build-cache:
+  argus-data:

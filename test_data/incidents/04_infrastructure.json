@@ -1,0 +1,64 @@
+{
+  "incident_id": "test_inc_004",
+  "fired_at": "2026-05-13T03:15:00Z",
+  "anomaly": {
+    "service": "user-api",
+    "signal": "error_rate",
+    "baseline": 2.1,
+    "observed": 218.0,
+    "deviation_sigma": 19.8,
+    "duration_seconds": 90
+  },
+  "service_context": {
+    "service_map": {
+      "user-api": {
+        "depends_on": ["user-db-primary", "user-db-replica", "cache-cluster"],
+        "depended_on_by": ["api-gateway", "auth-svc", "checkout-svc"]
+      },
+      "user-db-primary": {
+        "depends_on": [],
+        "depended_on_by": ["user-api", "auth-svc"]
+      }
+    },
+    "recent_deploys": []
+  },
+  "telemetry": {
+    "top_log_patterns": [
+      {
+        "pattern": "connection refused: 10.4.21.118:5432",
+        "service": "user-api",
+        "count": 1834,
+        "first_seen": "2026-05-13T03:14:32Z"
+      },
+      {
+        "pattern": "database/sql: connection has been closed",
+        "service": "user-api",
+        "count": 412,
+        "first_seen": "2026-05-13T03:14:35Z"
+      },
+      {
+        "pattern": "failover initiated: promoting replica to primary",
+        "service": "user-db-primary",
+        "count": 1,
+        "first_seen": "2026-05-13T03:15:02Z"
+      }
+    ],
+    "related_metrics": [
+      {
+        "metric": "db_replication_lag_seconds",
+        "service": "user-db-replica",
+        "change": "0.4s -> 47s in 90s"
+      },
+      {
+        "metric": "ec2_instance_status_check",
+        "service": "user-db-primary",
+        "change": "1 -> 0 (failed) at 03:14:30Z"
+      },
+      {
+        "metric": "user_api_db_pool_connections_active",
+        "service": "user-api",
+        "change": "32 -> 0 in 40s"
+      }
+    ]
+  }
+}
