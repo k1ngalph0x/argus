@@ -88,7 +88,7 @@ func (c *Connector) processStreams(ctx context.Context, streams []struct {
 				continue
 			}
 			line := value[1]
-			ts := time.Unix(0, tsNanos)
+			ts := time.Unix(0, tsNanos).UTC()
 
 			pattern := extractPattern(line)
 			c.patternStore.record(projectID, service, pattern, ts)

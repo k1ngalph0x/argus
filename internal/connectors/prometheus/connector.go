@@ -132,7 +132,7 @@ func (c *Connector) timeseriesToEvent(ts prompb.TimeSeries, projectID string) ev
 		Type:       event.TypeMetric,
 		Service:    service,
 		Source:     event.SourcePrometheus,
-		Timestamp:  time.Unix(0, latest.Timestamp*int64(time.Millisecond)),
+		Timestamp: time.Unix(0, latest.Timestamp*int64(time.Millisecond)).UTC(),
 		IngestedAt: time.Now().UTC(),
 		Payload: map[string]interface{}{
 			"metric_name": metricName,

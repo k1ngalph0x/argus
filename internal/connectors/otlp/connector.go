@@ -151,7 +151,7 @@ func (c *Connector) metricToEvents(m *metricspb.Metric, internalName, fallbackSe
 			Type:       event.TypeMetric,
 			Service:    svc,
 			Source:     event.SourcePrometheus, 
-			Timestamp:  time.Unix(0, int64(tsNanos)),
+			Timestamp:  time.Unix(0, int64(tsNanos)).UTC(),
 			IngestedAt: time.Now().UTC(),
 			Payload: map[string]interface{}{
 				"metric_name": internalName,

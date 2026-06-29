@@ -158,13 +158,13 @@ func (c *Connector) prToEvent(p pullRequestPayload, projectID string) event.Inci
 		)
 	}
 
-  return event.IncidentEvent{
+  	return event.IncidentEvent{
         EventID:    uuid.NewString(),
 		ProjectID: 	projectID,
         Type:       event.TypeDeploy,
         Service:    service,
         Source:     event.SourceGitHub,
-        Timestamp:  p.PullRequest.MergedAt,
+        Timestamp: p.PullRequest.MergedAt.UTC(),
         IngestedAt: time.Now().UTC(),
         Payload: map[string]interface{}{
             "pr_number":     p.PullRequest.Number,
@@ -176,7 +176,7 @@ func (c *Connector) prToEvent(p pullRequestPayload, projectID string) event.Inci
             "additions":     p.PullRequest.Additions,
             "deletions":     p.PullRequest.Deletions,
             "repository":    p.Repository.FullName,
-            "merged_at":     p.PullRequest.MergedAt,
+            "merged_at": p.PullRequest.MergedAt.UTC(),
         },
     }
 }
@@ -201,7 +201,7 @@ func (c *Connector) commitToEvent(p pushPayload, commit struct {
         Type:       event.TypeDeploy,
         Service:    service,
         Source:     event.SourceGitHub,
-        Timestamp:  commit.Timestamp,
+        Timestamp: commit.Timestamp.UTC(),
         IngestedAt: time.Now().UTC(),
         Payload: map[string]interface{}{
             "sha":           commit.ID,
