@@ -395,4 +395,3 @@ The single SQLite file plus Pebble window live on one persistent `/data` volume.
 
 ---
 
-_Argus is open source. Self-host it, read the code, bring your own key. The honesty is the product — and you can verify it line by line._
